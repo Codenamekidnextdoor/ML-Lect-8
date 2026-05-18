@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Lecture 7 — Cheat Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=JetBrains+Mono:wght@400;600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0e0d;
+    --paper: #f5f0e8;
+    --cream: #ede8dc;
+    --gold: #c8973a;
+    --gold-light: #e8c97a;
+    --teal: #1a7a65;
+    --teal-light: #d4ede8;
+    --rust: #c0451a;
+    --rust-light: #f5ddd5;
+    --purple: #4a3580;
+    --purple-light: #e0daf0;
+    --navy: #1a2a4a;
+    --rule: #c8b89a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Lato', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 40px 20px;
+  }
+
+  /* ── PAGE HEADER ── */
+  .page-header {
+    text-align: center;
+    margin-bottom: 48px;
+    border-bottom: 3px double var(--rule);
+    padding-bottom: 28px;
+    position: relative;
+  }
+  .page-header::before {
+    content: '◆ COMS3007A ◆';
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .page-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    font-weight: 900;
+    color: var(--navy);
+    line-height: 1.1;
+  }
+  .page-header h1 span { color: var(--gold); }
+  .page-header p {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #888;
+    letter-spacing: 1px;
+  }
+
+  /* ── GRID ── */
+  .grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .grid-2 { grid-column: span 2; }
+  .grid-3 { grid-column: span 3; }
+
+  /* ── CARD ── */
+  .card {
+    background: white;
+    border-radius: 4px;
+    padding: 20px 22px;
+    border: 1px solid var(--rule);
+    border-top: 4px solid var(--navy);
+    box-shadow: 2px 3px 0 #d9d0be;
+    break-inside: avoid;
+  }
+  .card.gold  { border-top-color: var(--gold); }
+  .card.teal  { border-top-color: var(--teal); }
+  .card.rust  { border-top-color: var(--rust); }
+  .card.purple{ border-top-color: var(--purple); }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .icon {
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  /* ── ITEMS ── */
+  .item {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 8px;
+    align-items: flex-start;
+  }
+  .item .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .item .dot.teal   { background: var(--teal); }
+  .item .dot.rust   { background: var(--rust); }
+  .item .dot.purple { background: var(--purple); }
+
+  strong { font-weight: 700; }
+  em { color: var(--teal); font-style: normal; font-weight: 700; }
+
+  /* ── FORMULA BOX ── */
+  .formula {
+    background: var(--navy);
+    color: #e8dfc8;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 10px 14px;
+    border-radius: 3px;
+    margin: 10px 0;
+    line-height: 1.8;
+    white-space: pre;
+  }
+  .formula .hl { color: var(--gold-light); font-weight: 600; }
+  .formula .tl { color: #7dd8c4; }
+  .formula .rl { color: #f09070; }
+
+  /* ── METRICS TABLE ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+  th {
+    background: var(--navy);
+    color: #e8dfc8;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 6px 10px;
+    text-align: left;
+  }
+  td {
+    padding: 6px 10px;
+    border-bottom: 1px solid #ede8dc;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #faf7f2; }
+  .metric-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--teal);
+  }
+
+  /* ── CONFUSION MATRIX ── */
+  .cm-wrap {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .cm-grid {
+    display: grid;
+    grid-template-columns: auto auto auto;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .cm-cell {
+    width: 66px;
+    height: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    border-radius: 2px;
+  }
+  .cm-cell .big { font-size: 16px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .cm-head { background: transparent; font-size: 10px; color: #888; font-family: 'JetBrains Mono', monospace; }
+  .cm-tp { background: #d4ede8; color: var(--teal); }
+  .cm-fp { background: #f5ddd5; color: var(--rust); }
+  .cm-fn { background: #f5ddd5; color: var(--rust); }
+  .cm-tn { background: #d4ede8; color: var(--teal); }
+
+  /* ── STEP LIST ── */
+  .steps { counter-reset: step; }
+  .step {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 10px;
+    align-items: flex-start;
+    counter-increment: step;
+  }
+  .step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .step-num.gold   { background: var(--gold); color: white; }
+  .step-num.teal   { background: var(--teal); }
+  .step-num.rust   { background: var(--rust); }
+  .step-num.purple { background: var(--purple); }
+
+  /* ── TAG CHIPS ── */
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    background: var(--cream);
+    border: 1px solid var(--rule);
+    color: var(--navy);
+  }
+  .chip.gold   { background: #fef4dc; border-color: var(--gold); color: #7a5a10; }
+  .chip.teal   { background: var(--teal-light); border-color: var(--teal); color: #0f5045; }
+  .chip.rust   { background: var(--rust-light); border-color: var(--rust); color: #7a2a0f; }
+  .chip.purple { background: var(--purple-light); border-color: var(--purple); color: #2a1a60; }
+
+  /* ── ALERT BOX ── */
+  .alert {
+    border-left: 3px solid var(--rust);
+    background: var(--rust-light);
+    padding: 8px 12px;
+    border-radius: 0 3px 3px 0;
+    margin: 10px 0;
+    font-size: 12.5px;
+  }
+  .alert.teal {
+    border-left-color: var(--teal);
+    background: var(--teal-light);
+  }
+  .alert.gold {
+    border-left-color: var(--gold);
+    background: #fef4dc;
+  }
+
+  /* ── DIVIDER ── */
+  .section-divider {
+    grid-column: span 3;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 8px 0 4px;
+  }
+  .section-divider span {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    font-style: italic;
+    color: #888;
+    white-space: nowrap;
+  }
+  .section-divider::before, .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    max-width: 1200px;
+    margin: 32px auto 0;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #aaa;
+    letter-spacing: 2px;
+    border-top: 1px solid var(--rule);
+    padding-top: 16px;
+  }
+
+  @media print {
+    body { background: white; padding: 10px; }
+    .grid { gap: 12px; }
+    .card { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Applying ML to <span>Real Data</span></h1>
+  <p>LECTURE 7 CHEAT SHEET &nbsp;·&nbsp; COMS3007A Machine Learning &nbsp;·&nbsp; Wits University</p>
+</div>
+
+<div class="grid">
+
+  <!-- ── THE DATA SCIENCE PROCESS ── -->
+  <div class="card gold grid-3">
+    <div class="card-title"><span class="icon">⚙</span> The Data Science Process</div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; font-family:'JetBrains Mono',monospace; font-size:12px;">
+      <span class="chip gold">Raw Data Collected</span>
+      <span style="color:#aaa">→</span>
+      <span class="chip gold">Data Processed</span>
+      <span style="color:#aaa">→</span>
+      <span class="chip gold">Clean Dataset</span>
+      <span style="color:#aaa">→</span>
+      <span class="chip teal">Exploratory Data Analysis</span>
+      <span style="color:#aaa">+</span>
+      <span class="chip purple">Models &amp; Algorithms</span>
+      <span style="color:#aaa">→</span>
+      <span class="chip">Communicate / Visualise</span>
+      <span style="color:#aaa">→</span>
+      <span class="chip">Decisions</span>
+      <span style="color:#aaa">→</span>
+      <span class="chip rust">Reality (loops back!)</span>
+    </div>
+    <div class="alert gold" style="margin-top:12px;">
+      <strong>Time breakdown:</strong> Cleaning &amp; organising 60% · Collecting data 19% · Mining patterns 9% · Refining algorithms only 4% · Building training sets 3%
+    </div>
+  </div>
+
+  <!-- ── WHY ── -->
+  <div class="card">
+    <div class="card-title"><span class="icon">?</span> Why Are You Doing This?</div>
+    <div class="steps">
+      <div class="step"><div class="step-num gold">1</div><div><strong>Building algorithms</strong> — find datasets with the right properties</div></div>
+      <div class="step"><div class="step-num teal">2</div><div><strong>Answering science questions</strong> — collect the data you need</div></div>
+      <div class="step"><div class="step-num rust">3</div><div><strong>Business questions</strong> — given data, may need more or public augmentation</div></div>
+    </div>
+  </div>
+
+  <!-- ── COLLECTING DATA ── -->
+  <div class="card teal">
+    <div class="card-title"><span class="icon">📦</span> Collecting Data</div>
+    <div class="item"><div class="dot teal"></div><div><strong>Sources:</strong> sensors, online datasets, social media, surveys, company records — all have different noise types</div></div>
+    <div class="item"><div class="dot teal"></div><div><strong>Labels:</strong> by hand, paid workers, <em>Mechanical Turk</em> — time-intensive</div></div>
+    <div class="item"><div class="dot teal"></div><div><strong>Data augmentation:</strong> flip images, add synthetic data, pretrain on other datasets — especially for neural nets</div></div>
+  </div>
+
+  <!-- ── PREPROCESSING ── -->
+  <div class="card rust">
+    <div class="card-title"><span class="icon">🧹</span> Preprocessing &amp; Cleaning</div>
+    <div class="item"><div class="dot rust"></div><div>Are variables <strong>encoded correctly</strong>? (e.g. categorical data)</div></div>
+    <div class="item"><div class="dot rust"></div><div>Are variables <strong>normalised</strong>?</div></div>
+    <div class="item"><div class="dot rust"></div><div>Are there <strong>NULLs / NAs / missing values</strong>?</div></div>
+    <div class="item"><div class="dot rust"></div><div>Do <strong>zeros</strong> mean zero or missing?</div></div>
+    <div class="item"><div class="dot rust"></div><div>Are any values <strong>artificially limited</strong>?</div></div>
+    <div class="alert" style="margin-top:8px;">Write small programs to clean. Use visualisation to find outliers.</div>
+  </div>
+
+  <!-- DIVIDER -->
+  <div class="section-divider"><span>Exploratory Data Analysis</span></div>
+
+  <!-- ── EDA ── -->
+  <div class="card">
+    <div class="card-title"><span class="icon">🔍</span> EDA — Look at Your Data</div>
+    <div class="item"><div class="dot"></div><div>Compute <strong>summary statistics</strong>: means, variances of each feature</div></div>
+    <div class="item"><div class="dot"></div><div><strong>Visualise</strong> features and their relationships</div></div>
+    <div class="item"><div class="dot"></div><div>Are there <strong>trends and dependencies</strong>?</div></div>
+    <div class="item"><div class="dot"></div><div><strong>"Play"</strong> with the data — run small models, test hypotheses</div></div>
+    <div class="item"><div class="dot"></div><div>Clustering: do clusters align with classes? Or something else?</div></div>
+    <div class="alert teal" style="margin-top:8px;">Most important thing you can do — inspect rows directly, check if data makes sense.</div>
+  </div>
+
+  <!-- ── VISUALISING ── -->
+  <div class="card">
+    <div class="card-title"><span class="icon">📊</span> Visualising Data</div>
+    <div class="item"><div class="dot"></div><div><strong>Histograms</strong> of single features — what kind of distribution?</div></div>
+    <div class="item"><div class="dot"></div><div><strong>Scatter plots</strong> of pairs — dependent or independent?</div></div>
+    <div class="item"><div class="dot"></div><div><strong>Colour by class</strong> — conditional distributions</div></div>
+    <div class="item"><div class="dot rust"></div><div><strong>Outliers:</strong> anomaly detection target OR noise to clean?</div></div>
+    <div class="item"><div class="dot gold"></div><div><strong>100D problem:</strong> can't plot directly → use scatterplot matrix or PCA</div></div>
+  </div>
+
+  <!-- ── SCATTERPLOT MATRIX ── -->
+  <div class="card purple">
+    <div class="card-title"><span class="icon">⊞</span> Scatterplot Matrix</div>
+    <div class="item"><div class="dot purple"></div><div>Grid of scatter plots — <strong>two features at a time</strong></div></div>
+    <div class="item"><div class="dot purple"></div><div>Diagonal cells = <strong>histograms</strong> of individual features</div></div>
+    <div class="item"><div class="dot purple"></div><div>Label data by class if classification task</div></div>
+    <div class="item"><div class="dot purple"></div><div>Shows which features have <strong>discriminating power</strong></div></div>
+    <div class="item"><div class="dot rust"></div><div>Matrix is symmetric — only need to generate <strong>half</strong> of it</div></div>
+    <div class="alert" style="margin-top:8px;"><strong>Limitation:</strong> can only show pairwise relationships. Blind to 3+ feature interactions.</div>
+  </div>
+
+  <!-- DIVIDER -->
+  <div class="section-divider"><span>Principal Components Analysis (PCA)</span></div>
+
+  <!-- ── DIMENSIONALITY REDUCTION ── -->
+  <div class="card">
+    <div class="card-title"><span class="icon">↘</span> Dimensionality Reduction</div>
+    <div class="item"><div class="dot"></div><div>Scatterplot matrix is useful but <strong>only pairs of features</strong></div></div>
+    <div class="item"><div class="dot teal"></div><div>Instead: find <strong>lower dimensional projections</strong> using all features simultaneously</div></div>
+    <div class="item"><div class="dot teal"></div><div>These are <strong>unsupervised learning</strong> — no labels used, only X</div></div>
+    <div class="item"><div class="dot teal"></div><div>We care about the <strong>underlying structure</strong> of the data</div></div>
+    <div class="alert teal" style="margin-top:8px;">Scatter plot = dumb projection (picks 2 features). PCA = smart projection (combines ALL features optimally).</div>
+  </div>
+
+  <!-- ── PCA CONCEPT ── -->
+  <div class="card teal grid-2">
+    <div class="card-title"><span class="icon">⟳</span> PCA — Core Idea &amp; Full Steps</div>
+    <div class="steps">
+      <div class="step"><div class="step-num teal">1</div><div><strong>Centre the data</strong> — subtract the mean from every feature:<br>
+        <code style="font-family:'JetBrains Mono',monospace;font-size:11px;">xᵢ ← xᵢ − x̄ &nbsp;&nbsp; where x̄ = (1/n)Σxᵢ</code></div></div>
+      <div class="step"><div class="step-num teal">2</div><div><strong>Compute covariance matrix</strong> C (m×m, square, symmetric):<br>
+        <code style="font-family:'JetBrains Mono',monospace;font-size:11px;">C = (1/n−1) × DᵀD</code></div></div>
+      <div class="step"><div class="step-num teal">3</div><div><strong>Find eigenvectors &amp; eigenvalues</strong> of C:<br>
+        <code style="font-family:'JetBrains Mono',monospace;font-size:11px;">(A − Iλ)v = 0 → solve for λ and v</code></div></div>
+      <div class="step"><div class="step-num teal">4</div><div><strong>Order by decreasing eigenvalue</strong> — largest λ = most variance = PC1</div></div>
+      <div class="step"><div class="step-num teal">5</div><div><strong>Project data</strong>:<br>
+        <code style="font-family:'JetBrains Mono',monospace;font-size:11px;">ProjectedData = Features_matrix × Data</code></div></div>
+    </div>
+  </div>
+
+  <!-- ── COVARIANCE ── -->
+  <div class="card gold">
+    <div class="card-title"><span class="icon">≈</span> Covariance Formula</div>
+    <div class="formula"><span class="hl">cov(X,Y)</span> = Σᵢ(xᵢ−x̄)(yᵢ−ȳ) / (n−1)
+
+<span class="tl">cov > 0</span>  both increase together
+<span class="tl">cov < 0</span>  one increases, other decreases  
+<span class="tl">cov = 0</span>  independent</div>
+    <div class="item"><div class="dot gold"></div><div>Covariance matrix C is <strong>square</strong> (m×m), <strong>symmetric</strong>, dimensions = number of features</div></div>
+    <div class="item"><div class="dot gold"></div><div>Off-diagonal = relationship between features. Diagonal = variance of each feature with itself</div></div>
+  </div>
+
+  <!-- ── EIGENVALUES ── -->
+  <div class="card purple">
+    <div class="card-title"><span class="icon">λ</span> Eigenvalues &amp; Principal Components</div>
+    <div class="item"><div class="dot purple"></div><div>Eigenvectors of C are <strong>orthogonal</strong> (perpendicular) — form a new basis</div></div>
+    <div class="item"><div class="dot purple"></div><div>Each eigenvector = one <strong>principal component</strong> direction</div></div>
+    <div class="item"><div class="dot purple"></div><div>In practice use <strong>SVD</strong> (Singular Value Decomposition) for stability</div></div>
+    <div class="formula"><span class="hl">Variationᵢ</span> = λᵢ / Σⱼ λⱼ
+
+<span class="tl">λ₁=1.2840 → 96.32% of variance</span>
+<span class="rl">λ₂=0.0491 →  3.68% of variance</span>
+
+Keep k PCs where cumulative variation ≥ 90–95%</div>
+    <div class="alert" style="margin-top:8px;border-color:var(--purple);background:var(--purple-light);">Each PC typically has a real-world <strong>meaning</strong> — it encodes a direction of variation (e.g. "overall body size")</div>
+  </div>
+
+  <!-- ── LECTURE EXAMPLE ── -->
+  <div class="card grid-2">
+    <div class="card-title"><span class="icon">📐</span> Lecture Example — Full Walkthrough (2 features, 10 points)</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div>
+        <div class="formula">Data mean: x̄=1.81  ȳ=1.91
+
+After mean subtraction (DataAdjust):
+[0.69, 0.49], [-1.31,-1.21],
+[0.39, 0.99], [0.09, 0.29]...
+
+<span class="hl">C</span> = | 0.6166  0.6154 |
+    | 0.6154  0.7166 |</div>
+      </div>
+      <div>
+        <div class="formula"><span class="hl">Eigenvalues:</span>
+λ₁ = 1.2840  v₁=[0.6779, 0.7352]
+λ₂ = 0.0491  v₂=[-0.7352,0.6779]
+
+<span class="tl">Variance explained:</span>
+PC1: 1.2840/(1.2840+0.0491) = 96.3%
+PC2: 0.0491/(1.2840+0.0491) =  3.7%
+
+<span class="rl">→ keep only PC1, lose just 3.7%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODEL SELECTION ── -->
+  <div class="card">
+    <div class="card-title"><span class="icon">🤔</span> Model Selection Checklist</div>
+    <div class="item"><div class="dot gold"></div><div>Need <strong>interpretability</strong>? → decision trees, linear models</div></div>
+    <div class="item"><div class="dot gold"></div><div>Need <strong>probabilistic outputs</strong>? → logistic regression, Naive Bayes</div></div>
+    <div class="item"><div class="dot gold"></div><div>How much <strong>data</strong>? How many <strong>features</strong>?</div></div>
+    <div class="item"><div class="dot gold"></div><div><strong>Missing features</strong>? → trees handle this naturally</div></div>
+    <div class="item"><div class="dot gold"></div><div><strong>Categorical features</strong>? → encode first</div></div>
+    <div class="item"><div class="dot gold"></div><div>Need <strong>generative model</strong>? → Naive Bayes, GMM</div></div>
+    <div class="item"><div class="dot gold"></div><div>Compute / storage constraints?</div></div>
+    <div class="alert gold" style="margin-top:8px;"><strong>Rule:</strong> Always start with simpler models. Understand their limitations before adding complexity. Check what others used on similar data.</div>
+  </div>
+
+  <!-- DIVIDER -->
+  <div class="section-divider"><span>Evaluation — Metrics &amp; Validation</span></div>
+
+  <!-- ── UNBALANCED CLASSES ── -->
+  <div class="card rust">
+    <div class="card-title"><span class="icon">⚖</span> Unbalanced Classes</div>
+    <div class="item"><div class="dot rust"></div><div><strong>Problem:</strong> most data = one class, few points = another (e.g. fraud, rare disease)</div></div>
+    <div class="item"><div class="dot rust"></div><div><strong>Danger:</strong> model predicts everything as "normal" → high accuracy, zero usefulness</div></div>
+    <div class="item"><div class="dot rust"></div><div>Bias towards dominant class</div></div>
+    <div style="margin-top:10px;font-weight:700;font-size:12.5px;">Solutions:</div>
+    <div class="chip-row">
+      <span class="chip teal">Collect more minority data</span>
+      <span class="chip teal">Generate synthetic data (SMOTE)</span>
+      <span class="chip teal">Undersample majority</span>
+      <span class="chip rust">Weighted cost function</span>
+      <span class="chip rust">Use F1 / Precision-Recall</span>
+    </div>
+  </div>
+
+  <!-- ── CONFUSION MATRIX ── -->
+  <div class="card">
+    <div class="card-title"><span class="icon">⊞</span> Confusion Matrix</div>
+    <div class="cm-wrap">
+      <div>
+        <div class="cm-grid">
+          <div class="cm-cell cm-head"></div>
+          <div class="cm-cell cm-head">Pred YES</div>
+          <div class="cm-cell cm-head">Pred NO</div>
+          <div class="cm-cell cm-head">Real YES</div>
+          <div class="cm-cell cm-tp"><span class="big">TP</span><span style="font-size:9px">True Pos.</span></div>
+          <div class="cm-cell cm-fn"><span class="big">FN</span><span style="font-size:9px">Miss</span></div>
+          <div class="cm-cell cm-head">Real NO</div>
+          <div class="cm-cell cm-fp"><span class="big">FP</span><span style="font-size:9px">False alarm</span></div>
+          <div class="cm-cell cm-tn"><span class="big">TN</span><span style="font-size:9px">True Neg.</span></div>
+        </div>
+      </div>
+      <div style="font-size:12px;line-height:1.8;">
+        <div><span style="color:var(--teal)">■</span> TP + TN = correct predictions</div>
+        <div><span style="color:var(--rust)">■</span> FP + FN = errors</div>
+        <div>Report metrics in <strong>pairs</strong>, never alone</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ALL METRICS ── -->
+  <div class="card teal grid-2">
+    <div class="card-title"><span class="icon">📏</span> All Evaluation Metrics</div>
+    <table>
+      <tr><th>Metric</th><th>Formula</th><th>Meaning / When to care</th></tr>
+      <tr><td class="metric-name">Accuracy</td><td style="font-family:'JetBrains Mono',monospace;font-size:11px;">(TP+TN)/(TP+FP+FN+TN)</td><td>Overall quality — misleading with imbalanced classes</td></tr>
+      <tr><td class="metric-name">Error rate</td><td style="font-family:'JetBrains Mono',monospace;font-size:11px;">(FP+FN)/(TP+FP+FN+TN)</td><td>1 − Accuracy</td></tr>
+      <tr><td class="metric-name">Precision</td><td style="font-family:'JetBrains Mono',monospace;font-size:11px;">TP/(TP+FP)</td><td>Of all predicted positive, how many real? Care when false alarms are costly (spam)</td></tr>
+      <tr><td class="metric-name">Recall (TPR)</td><td style="font-family:'JetBrains Mono',monospace;font-size:11px;">TP/(TP+FN)</td><td>Of all real positives, how many caught? Care when misses are costly (cancer screening)</td></tr>
+      <tr><td class="metric-name">False alarm (FPR)</td><td style="font-family:'JetBrains Mono',monospace;font-size:11px;">FP/(FP+TN)</td><td>% negatives wrongly called positive</td></tr>
+      <tr><td class="metric-name">Miss rate (FNR)</td><td style="font-family:'JetBrains Mono',monospace;font-size:11px;">FN/(TP+FN)</td><td>% positives wrongly called negative = 1 − Recall</td></tr>
+      <tr><td class="metric-name">F1 Score</td><td style="font-family:'JetBrains Mono',monospace;font-size:11px;">2·P·R/(P+R) = TP/(TP+½(FP+FN))</td><td>Harmonic mean of P&amp;R. Best single metric for imbalanced classes</td></tr>
+    </table>
+    <div class="alert teal" style="margin-top:10px;"><strong>Key insight:</strong> It is easy to get 0% false alarm (predict everything negative) OR 100% recall (predict everything positive). Neither is useful alone. Always report pairs.</div>
+  </div>
+
+  <!-- ── ROC CURVE ── -->
+  <div class="card gold">
+    <div class="card-title"><span class="icon">📈</span> ROC Curve</div>
+    <div class="item"><div class="dot gold"></div><div><strong>ROC</strong> = Receiver Operating Characteristic</div></div>
+    <div class="item"><div class="dot gold"></div><div>Many models output a <strong>confidence score f</strong>, not a hard label</div></div>
+    <div class="item"><div class="dot gold"></div><div>Choose threshold t: if f&gt;t → positive; if f&lt;t → negative</div></div>
+    <div class="item"><div class="dot gold"></div><div>Plot <strong>TPR (recall) vs FPR (false alarm)</strong> as t varies</div></div>
+    <div class="formula"><span class="hl">Perfect classifier:</span> curve hugs top-left corner
+<span class="tl">Good classifier: </span> curve bows toward top-left
+<span class="rl">Random classifier:</span> diagonal line (AUC = 0.5)
+
+AUC (Area Under Curve) → single number summary
+Higher AUC = better model</div>
+    <div class="item"><div class="dot gold"></div><div>Use ROC to <strong>compare algorithms</strong> and pick threshold for your use case</div></div>
+  </div>
+
+  <!-- ── VALIDATION ── -->
+  <div class="card purple grid-2">
+    <div class="card-title"><span class="icon">✔</span> Do Your Results Make Sense? — Data Splits</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+      <div style="background:var(--teal-light);border:1px solid var(--teal);border-radius:3px;padding:12px;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--teal);margin-bottom:6px;">TRAINING SET</div>
+        <div style="font-size:12px;">Learn <strong>model parameters</strong> (weights, splits, etc). Model sees this data during fitting.</div>
+      </div>
+      <div style="background:var(--purple-light);border:1px solid var(--purple);border-radius:3px;padding:12px;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--purple);margin-bottom:6px;">VALIDATION SET</div>
+        <div style="font-size:12px;">Tune <strong>hyperparameters</strong> (tree depth, k in k-NN, regularisation strength). Pick best settings here.</div>
+      </div>
+      <div style="background:var(--rust-light);border:1px solid var(--rust);border-radius:3px;padding:12px;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--rust);margin-bottom:6px;">TEST SET</div>
+        <div style="font-size:12px;">Touched <strong>exactly once</strong> at the very end. Honest estimate of real-world performance.</div>
+      </div>
+    </div>
+    <div class="alert" style="margin-top:12px;"><strong>Warning:</strong> Using test data for any decision — even model selection — contaminates it. Your reported performance will be over-optimistic. Train models repeatedly, report averages. Think critically about what you're doing!</div>
+  </div>
+
+  <!-- ── QUICK REFERENCE ── -->
+  <div class="card">
+    <div class="card-title"><span class="icon">⚡</span> Quick Reference — Key Phrases</div>
+    <div class="item"><div class="dot gold"></div><div><strong>"Look at your data"</strong> = most important thing you can do</div></div>
+    <div class="item"><div class="dot teal"></div><div><strong>"Start with simpler models"</strong> = understand limitations before complexity</div></div>
+    <div class="item"><div class="dot purple"></div><div><strong>"Only pairs of features"</strong> = scatterplot matrix limitation</div></div>
+    <div class="item"><div class="dot rust"></div><div><strong>"Bias towards dominant class"</strong> = imbalance problem</div></div>
+    <div class="item"><div class="dot gold"></div><div><strong>"Unsupervised"</strong> = PCA ignores labels, finds structure in X only</div></div>
+    <div class="item"><div class="dot teal"></div><div><strong>"SVD for stability"</strong> = practical alternative to eigendecomposition</div></div>
+    <div class="item"><div class="dot rust"></div><div><strong>"Meaningless to report just one"</strong> = precision or recall alone tells nothing</div></div>
+    <div class="item"><div class="dot purple"></div><div><strong>"Only 3.68% lost"</strong> = justify dropping PC2 in lecture example</div></div>
+  </div>
+
+</div>
+
+<div class="footer">COMS3007A · Machine Learning · Lecture 7 · Simon Rosen · Wits University · Study use only</div>
+
+</body>
+</html>
